@@ -1,0 +1,54 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "JarProof — the life of one claim",
+    "output": "jarproof-claim-workflow.html",
+    "quality_profile": "showcase",
+    "locale": "en",
+    "repository": {"url": "https://github.com/shariquefaizi94-beep/jarproof", "provider": "github", "link_mode": "web", "revision": "2f1b3b07cd5ac13fdae7c3da736dc3bfc9164c34"},
+    "legend": {"entries": {"external": {"label": "AI agent input"}, "backend": {"label": "JarProof step"}, "cloud": {"label": "Original JAR on a real JVM"}, "security": {"label": "Failing verdict"}, "database": {"label": "Passing verdict"}}}
+  },
+  "lanes": [
+    {"id": "agent", "label": "AI agent"},
+    {"id": "tool", "label": "JarProof"},
+    {"id": "jvm", "label": "JVM"},
+    {"id": "verdict", "label": "Verdict", "variant": "exception"}
+  ],
+  "mainPath": ["claim", "parse", "harness", "java", "compare", "verified"],
+  "nodes": [
+    {"id": "claim", "lane": "agent", "col": 0, "type": "external", "label": "Claim", "sublabel": "method + concrete examples",
+     "sources": [{"path": "jarproof/claims.py", "line": 69, "label": "Claim"}]},
+    {"id": "parse", "lane": "tool", "col": 1, "type": "backend", "label": "Parse claim", "sublabel": "jarproof/claims@1",
+     "sources": [{"path": "jarproof/claims.py", "line": 88, "label": "parse_claim()"}]},
+    {"id": "harness", "lane": "tool", "col": 2, "type": "backend", "label": "Generate test", "sublabel": "one .java file per claim",
+     "sources": [{"path": "jarproof/harness.py", "line": 167, "label": "generate()"}]},
+    {"id": "java", "lane": "jvm", "col": 3, "type": "cloud", "label": "Run on the JAR", "sublabel": "java -cp app.jar Test.java",
+     "sources": [{"path": "jarproof/verify.py", "line": 110, "label": "java -cp jar harness"}]},
+    {"id": "compare", "lane": "tool", "col": 4, "type": "backend", "label": "Compare", "sublabel": "return value or exception",
+     "sources": [{"path": "jarproof/verify.py", "line": 138, "end_line": 160, "label": "per-example check"}]},
+    {"id": "error", "lane": "verdict", "col": 2, "type": "security", "label": "ERROR", "sublabel": "could not be checked",
+     "sources": [{"path": "jarproof/verify.py", "line": 102, "end_line": 114, "label": "unsupported value or timeout"}]},
+    {"id": "invalid", "lane": "verdict", "col": 3, "type": "security", "label": "INVALID", "sublabel": "method is not in the JAR",
+     "sources": [{"path": "jarproof/verify.py", "line": 125, "end_line": 128, "label": "invalid line"}]},
+    {"id": "refuted", "lane": "verdict", "col": 4, "type": "security", "label": "REFUTED", "sublabel": "an example disagrees",
+     "sources": [{"path": "jarproof/verify.py", "line": 161, "end_line": 165, "label": "REFUTED"}]},
+    {"id": "verified", "lane": "verdict", "col": 5, "type": "database", "label": "VERIFIED", "sublabel": "every example matched",
+     "sources": [{"path": "jarproof/verify.py", "line": 169, "end_line": 173, "label": "VERIFIED"}]}
+  ],
+  "edges": [
+    {"id": "e1", "from": "claim", "to": "parse", "label": "claims.json", "variant": "emphasis"},
+    {"id": "e2", "from": "parse", "to": "harness", "variant": "emphasis"},
+    {"id": "e3", "from": "harness", "to": "java", "label": "run", "variant": "emphasis"},
+    {"id": "e4", "from": "java", "to": "compare", "label": "JSON lines", "variant": "emphasis"},
+    {"id": "e5", "from": "compare", "to": "verified", "label": "all match", "variant": "emphasis"},
+    {"id": "e6", "from": "compare", "to": "refuted", "label": "mismatch", "variant": "security", "role": "error"},
+    {"id": "e7", "from": "java", "to": "invalid", "label": "not found", "variant": "security", "role": "error"},
+    {"id": "e8", "from": "harness", "to": "error", "label": "bad value", "variant": "security", "role": "error"}
+  ],
+  "semanticChecks": {"allowedRoots": ["claim"], "allowedTerminals": ["verified", "refuted", "invalid", "error"]},
+  "cards": [
+    {"dot": "cyan", "title": "Evidence, not opinion", "items": ["Each verdict keeps its generated test file", "report.md, report.html and report.json per run"]},
+    {"dot": "rose", "title": "Exit code", "items": ["Any REFUTED, INVALID or ERROR fails the run", "Timeouts also end in ERROR"]}
+  ]
+}

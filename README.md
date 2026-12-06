@@ -94,6 +94,19 @@ Open `jarproof-report/report.html` for the full evidence report.
 
 <sub>Diagram made with [Archify](https://github.com/tt-a1i/archify); every component is traced to the source lines that implement it in [`assets/diagrams/architecture.archify.json`](assets/diagrams/architecture.archify.json).</sub>
 
+### What happens to one claim
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/claim-workflow-dark.svg">
+    <img src="assets/diagrams/claim-workflow-light.svg" alt="Workflow of one claim: the AI agent's claim is parsed, turned into a Java test, run on the original JAR, and compared. A bad value ends in ERROR, a missing method in INVALID, a mismatch in REFUTED, and only a full match in VERIFIED." width="760">
+  </picture>
+</p>
+
+Only the JVM decides. A claim can end four ways, and only one of them passes; a run with any REFUTED, INVALID or ERROR exits non-zero, so it can gate CI.
+
+<sub>Made with [Archify](https://github.com/tt-a1i/archify); each step links to the code that implements it in [`assets/diagrams/claim-workflow.archify.json`](assets/diagrams/claim-workflow.archify.json).</sub>
+
 ## Use with your AI agent
 
 **Claude Code**
