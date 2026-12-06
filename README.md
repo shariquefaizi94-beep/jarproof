@@ -8,6 +8,7 @@
 
 [![CI](https://github.com/shariquefaizi94-beep/jarproof/actions/workflows/ci.yml/badge.svg)](https://github.com/shariquefaizi94-beep/jarproof/actions/workflows/ci.yml)
 [![Stars](https://img.shields.io/github/stars/shariquefaizi94-beep/jarproof?style=social)](https://github.com/shariquefaizi94-beep/jarproof/stargazers)
+[![Release](https://img.shields.io/github/v/release/shariquefaizi94-beep/jarproof?logo=github)](https://github.com/shariquefaizi94-beep/jarproof/releases/latest)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
 ![Java](https://img.shields.io/badge/Java-17%2B-ED8B00?logo=openjdk&logoColor=white)
 ![MCP](https://img.shields.io/badge/MCP-server-334155)
@@ -57,6 +58,12 @@ In a legacy migration, one wrong boundary or rounding rule becomes a production 
 - 🚦 **CI gate:** `--strict` exits non-zero when any claim is refuted, so documented behaviour can't silently drift.
 
 ## Try it in 60 seconds
+
+No Python or Java on your machine? The container has both:
+
+```bash
+docker run --rm ghcr.io/shariquefaizi94-beep/jarproof demo
+```
 
 Needs Python 3.10+ and a JDK 17+ (`java` on your PATH).
 
