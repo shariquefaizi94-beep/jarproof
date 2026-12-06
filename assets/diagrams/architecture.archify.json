@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "JarProof — AI proposes, the JAR decides",
+    "output": "jarproof-architecture.html",
+    "quality_profile": "showcase",
+    "locale": "en",
+    "repository": { "url": "https://github.com/shariquefaizi94-beep/jarproof", "provider": "github", "link_mode": "web", "revision": "7180fefdd981dfb2b237217c111b7c526f9b370e" }
+  },
+  "layout": { "mode": "auto" },
+  "components": [
+    { "id": "jar", "type": "database", "label": "Legacy JAR", "sublabel": "source code lost" },
+    { "id": "inspect", "type": "backend", "label": "Inspector", "sublabel": "classes and signatures (javap)",
+      "sources": [{ "path": "jarproof/inspect_jar.py", "line": 64, "label": "describe()" }] },
+    { "id": "decompile", "type": "backend", "label": "Decompiler", "sublabel": "Vineflower, javap fallback",
+      "sources": [{ "path": "jarproof/decompile.py", "line": 30, "label": "decompile()" }] },
+    { "id": "agent", "type": "cloud", "label": "AI agent", "sublabel": "Claude Code, Cursor or any chat", "tag": "proposes only",
+      "sources": [{ "path": "jarproof/mcp_server.py", "line": 48, "end_line": 79, "label": "MCP tools" }, { "path": "jarproof/prompt.py", "line": 33, "label": "prompt for any chatbot" }] },
+    { "id": "claims", "type": "database", "label": "Claims file", "sublabel": "jarproof/claims@1, concrete examples",
+      "sources": [{ "path": "jarproof/claims.py", "line": 137, "label": "parse()" }] },
+    { "id": "harness", "type": "backend", "label": "Test generator", "sublabel": "one readable Java program per claim",
+      "sources": [{ "path": "jarproof/harness.py", "line": 167, "label": "generate()" }] },
+    { "id": "jvm", "type": "security", "label": "JVM runs the original JAR", "sublabel": "reflection, timeouts, parallel", "tag": "the JAR decides",
+      "explanation": "Every example is executed against the real bytecode. The model never decides a verdict; it only proposes claims and examples.",
+      "sources": [{ "path": "jarproof/verify.py", "line": 98, "label": "verify_claim()" }] },
+    { "id": "report", "type": "frontend", "label": "Evidence report", "sublabel": "VERIFIED · REFUTED · INVALID",
+      "sources": [{ "path": "jarproof/report.py", "line": 18, "label": "Markdown and HTML" }] }
+  ],
+  "connections": [
+    { "id": "jar-inspect", "from": "jar", "to": "inspect", "label": "signatures", "variant": "emphasis" },
+    { "id": "jar-dec", "from": "jar", "to": "decompile", "label": "bytecode", "variant": "emphasis" },
+    { "id": "inspect-agent", "from": "inspect", "to": "agent", "label": "methods" },
+    { "id": "dec-agent", "from": "decompile", "to": "agent", "label": "decompiled code" },
+    { "id": "agent-claims", "from": "agent", "to": "claims", "label": "proposes", "variant": "dashed" },
+    { "id": "claims-harness", "from": "claims", "to": "harness", "label": "claims", "variant": "emphasis" },
+    { "id": "harness-jvm", "from": "harness", "to": "jvm", "label": "tests", "variant": "emphasis" },
+    { "id": "jar-jvm", "from": "jar", "to": "jvm", "label": "same JAR", "variant": "security" },
+    { "id": "jvm-report", "from": "jvm", "to": "report", "label": "verdicts + evidence", "variant": "emphasis" }
+  ],
+  "cards": [
+    { "dot": "emerald", "title": "Verdicts", "items": ["VERIFIED: every example behaved as claimed", "REFUTED: expected vs actual from the JAR", "INVALID: class or method not in the JAR", "ERROR: could not be checked"] },
+    { "dot": "rose", "title": "Catches", "items": ["Off-by-one boundaries", "Wrong rounding modes", "Hidden state (non-pure calls)", "Invented methods"] }
+  ]
+}
