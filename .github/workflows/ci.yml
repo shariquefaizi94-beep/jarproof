@@ -1,6 +1,7 @@
 name: JarProof verification
 on:
   push:
+    branches: ['**']   # tags reuse the branch run; avoids a duplicate run per release
   pull_request:
   workflow_dispatch:
 permissions:
@@ -25,11 +26,22 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
+      - name: Cache Vineflower
+        id: vineflower-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/jarproof/vineflower-${{ env.VINEFLOWER_VERSION }}.jar
+          key: vineflower-${{ env.VINEFLOWER_VERSION }}
       - name: Download Vineflower
+        if: steps.vineflower-cache.outputs.cache-hit != 'true'
         run: |
-          curl -fsSL -o "$RUNNER_TEMP/vineflower.jar" \
+          mkdir -p ~/.cache/jarproof
+          # Maven Central sometimes rate-limits CI runners (HTTP 429); retry with back-off.
+          curl -fsSL --retry 6 --retry-all-errors --retry-delay 10 \
+            -o ~/.cache/jarproof/vineflower-${VINEFLOWER_VERSION}.jar \
             "https://repo1.maven.org/maven2/org/vineflower/vineflower/${VINEFLOWER_VERSION}/vineflower-${VINEFLOWER_VERSION}.jar"
-          echo "JARPROOF_VINEFLOWER=$RUNNER_TEMP/vineflower.jar" >> "$GITHUB_ENV"
+      - name: Use Vineflower
+        run: echo "JARPROOF_VINEFLOWER=$HOME/.cache/jarproof/vineflower-${VINEFLOWER_VERSION}.jar" >> "$GITHUB_ENV"
       - run: python -m pip install '.[mcp]' build twine
       - name: Rebuild the demo JAR from source and check it matches
         run: |
