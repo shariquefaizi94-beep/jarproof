@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jarproof"
+version = "0.1.0"
+description = "Verified reverse engineering for legacy Java: AI proposes what a JAR does, JarProof proves or refutes every claim by running it."
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "Sharique Faizi"}]
+keywords = ["reverse-engineering", "java", "jar", "decompiler", "llm", "ai-agents", "mcp", "verification", "legacy-modernization", "hallucination"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Java",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Software Development :: Disassemblers",
+  "Topic :: Software Development :: Testing",
+]
+dependencies = []
+
+[project.optional-dependencies]
+mcp = ["mcp>=1.2"]
+
+[project.urls]
+Homepage = "https://github.com/shariquefaizi94-beep/jarproof"
+Issues = "https://github.com/shariquefaizi94-beep/jarproof/issues"
+
+[project.scripts]
+jarproof = "jarproof.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["jarproof*"]
+
+[tool.setuptools.package-data]
+jarproof = ["examples/*"]
